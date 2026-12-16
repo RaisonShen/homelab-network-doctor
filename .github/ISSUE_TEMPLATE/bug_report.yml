@@ -1,0 +1,23 @@
+name: Bug report
+description: Something the doctor reported wrongly, or failed to catch
+labels: [bug]
+body:
+  - type: textarea
+    id: symptom
+    attributes:
+      label: What happened?
+      description: Paste the report output. Remove private IPs, tokens and subscription URLs first.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: Router/core/panel versions, e.g. iStoreOS + OpenClash, OpenBox + sing-box, AdGuard Home.
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "3.12"

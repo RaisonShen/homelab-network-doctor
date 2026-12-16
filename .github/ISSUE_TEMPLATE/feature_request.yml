@@ -1,0 +1,16 @@
+name: Feature request
+description: A check or failure mode the doctor should cover
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What failure should it catch?
+      description: Describe the symptom and root cause from your own home lab if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed check
+      description: What should the tool query, and what should the report say?
