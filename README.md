@@ -21,10 +21,26 @@ It checks, in one report:
 - **TCP reachability** of gateways, panels and services.
 - **HTTP reachability**, distinguishing "site returned 403" (network is
   fine) from "cannot connect at all".
+- **Gateway-chain consistency** (`chains`) — for multi-router labs, each
+  chain's DNS answers must land in that chain's own fake-IP range.
+- **Pre-install safety** (`preflight`) — check a service's domains against
+  your blocklist *before* installing it.
+- **Self-healing guardian** (`guardian`) — panels that regenerate the core
+  config wipe hand-written ad-blocking rules on every deploy; the guardian
+  re-applies them idempotently, with backup and atomic writes.
+- **Change-only history** (`--history`) — daily runs diff against the last
+  one; you hear about new failures and recoveries, not a wall of green.
+- **Symptom-first diagnosis** (`diagnose`) — evidence → likely cause →
+  suggested action, never a bare verdict.
 
 Born from running a real home lab — Proxmox VE, iStoreOS/OpenWrt, OpenBox
 (sing-box), AdGuard Home and a NAS — where most "the proxy is broken"
 incidents turned out to be DNS, fake-IP or blocklist issues one layer below.
+The whole journey, every incident and the maintenance loop it produced are
+documented in [`docs/from-zero-to-closed-loop.md`](docs/from-zero-to-closed-loop.md)
+([中文详细版](docs/from-zero-to-closed-loop.zh-CN.md)),
+the [incident log](docs/incidents.md) and the
+[maintenance guide](docs/maintenance.md).
 
 ## Quick start
 
@@ -70,13 +86,36 @@ homelab-network-doctor --config config.json --format markdown --output report.md
 See [`examples/config.example.json`](examples/config.example.json).
 Reports can be `text`, `markdown` or `json`.
 
-## Troubleshooting guides
+## The full loop
 
-[`docs/troubleshooting.md`](docs/troubleshooting.md) collects the failure
-modes this tool was built to detect: blocklists eating service domains,
-fake-IP range mismatches between two routers, panels regenerating configs
-and dropping hand-written rules, and dual-gateway setups that break on
-restart.
+```bash
+# before installing any service: will your own DNS break it?
+homelab-network-doctor preflight --dns 192.168.1.1 --domain api.example.com
+
+# are both gateway chains self-consistent?
+homelab-network-doctor chains --config config.json
+
+# panel deploy wiped the ad-blocking rules again? heal it
+homelab-network-doctor guardian --config-file /opt/open-box/etc/config.json \
+  --rule-set adblock=/opt/open-box/etc/adblock.srs --dry-run
+
+# something is wrong and you only know the symptom
+homelab-network-doctor diagnose one-chain --config config.json
+
+# daily check, reporting only what changed
+homelab-network-doctor --config config.json --history history.jsonl
+```
+
+## Documentation
+
+- [From zero to a closed loop](docs/from-zero-to-closed-loop.md)
+  ([中文](docs/from-zero-to-closed-loop.zh-CN.md)) — how this lab was
+  built, what broke, and the maintenance loop that came out of it
+- [Incident log](docs/incidents.md) — 11 real failures, evidence first
+- [Maintenance guide](docs/maintenance.md) — daily/weekly/monthly rhythm,
+  cron and systemd examples
+- [Architecture](docs/architecture.md) — principles and module map
+- [Troubleshooting](docs/troubleshooting.md) — failure-mode quick reference
 
 ## Development
 

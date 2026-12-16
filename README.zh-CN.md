@@ -45,11 +45,33 @@ homelab-network-doctor --config config.json --format markdown --output report.md
 示例见 [`examples/config.example.json`](examples/config.example.json)，
 报告格式支持 `text`、`markdown`、`json`。
 
-## 故障排查手册
+## 完整闭环（v0.2）
 
-[`docs/troubleshooting.md`](docs/troubleshooting.md) 汇总了这个工具要抓的
-几类故障：去广告名单吞服务域名、两台软路由 fake-IP 段不一致、面板重新生成
-配置洗掉手写规则、双网关重启后断网。
+```bash
+# 装服务前：你的去广告 DNS 会不会把它的域名吞了
+homelab-network-doctor preflight --dns 192.168.1.1 --domain api.example.com
+
+# 两条网关链路各自自洽吗
+homelab-network-doctor chains --config config.json
+
+# 面板部署把去广告规则洗了：守护自愈（先 dry-run 看）
+homelab-network-doctor guardian --config-file /opt/open-box/etc/config.json \
+  --rule-set adblock=/opt/open-box/etc/adblock.srs --dry-run
+
+# 只知道症状时：证据 → 可能原因 → 建议
+homelab-network-doctor diagnose one-chain --config config.json
+
+# 每日巡检，只报变化
+homelab-network-doctor --config config.json --history history.jsonl
+```
+
+## 文档
+
+- [从零到闭环](docs/from-zero-to-closed-loop.zh-CN.md)：这套家庭网络怎么
+  搭起来、折腾过哪些问题、怎么解决、后期怎么长期维护
+- [故障日志](docs/incidents.md)：11 个真实故障，症状/证据/根因/修复/防再发
+- [维护手册](docs/maintenance.md)：日/周/月节奏，cron 与 systemd 示例
+- [架构](docs/architecture.md) 与 [故障排查手册](docs/troubleshooting.md)
 
 ## 开发
 
