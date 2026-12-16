@@ -1,0 +1,10 @@
+[Unit]
+Description=HomeLab Network Doctor daily check
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/homelab-network-doctor
+Environment=PYTHONPATH=/opt/homelab-network-doctor/src
+ExecStart=/usr/bin/python3 -m homelab_network_doctor --config /opt/homelab-network-doctor/config.json --history /opt/homelab-network-doctor/history.jsonl
