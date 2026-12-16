@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homelab-network-doctor"
+version = "0.1.0"
+description = "Diagnose home-lab gateway, DNS, fake-IP and ad-blocking problems in one report"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Leiyu Shen" }]
+keywords = ["homelab", "openwrt", "dns", "adguard", "sing-box", "openclash", "diagnostics"]
+
+[project.scripts]
+homelab-network-doctor = "homelab_network_doctor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
